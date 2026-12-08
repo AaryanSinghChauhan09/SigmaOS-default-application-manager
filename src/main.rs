@@ -1,164 +1,97 @@
-//! SigmaOS-default-application-manager — CLI over the persistent manager store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-mimeapps — default application manager CLI.
 //!
-//! Commands:
-//!   manager add <id> <name> [kind] [detail]
-//!   manager list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
+//! Usage:
+//!   sigmaos-mimeapps resolve <mimetype>
+//!   sigmaos-mimeapps list             # all defaults
+//!   sigmaos-mimeapps apps-for <desktop-file>
 //!
-//! Store location: `--store PATH`, `$SIGMAOS_DEFAULT_APPLICATION_MANAGER_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/default-application-manager.db`.
+//! Env XDG_CONFIG_HOME/XDG_DATA_HOME/XDG_CONFIG_DIRS/XDG_DATA_DIRS honored.
 
+use default_application_manager as lib;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use default_application_manager::{DefaultApplicationManager, Event, Manager};
-
-fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("sigmaos-default-application-manager: {msg}");
-    ExitCode::FAILURE
-}
-
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-default-application-manager [--store PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 manager add <id> <name> [kind] [detail]\n\
-         \x20 manager list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
-    );
-    std::process::exit(2);
-}
-
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_DEFAULT_APPLICATION_MANAGER_STORE")
+fn env_paths() -> Vec<PathBuf> {
+    let home = std::env::var("HOME")
         .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/default-application-manager.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME").ok().map(|h| {
-                PathBuf::from(h).join(".local/state/sigmaos/default-application-manager.db")
-            })
-        })
-        .unwrap_or_else(|| PathBuf::from("default-application-manager.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
+        .unwrap_or_else(|_| PathBuf::from("/"));
+    let ch = std::env::var("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| home.join(".config"));
+    let dh = std::env::var("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| home.join(".local/share"));
+    let cd: Vec<PathBuf> = std::env::var("XDG_CONFIG_DIRS")
+        .unwrap_or_else(|_| "/etc/xdg".into())
+        .split(':')
+        .map(PathBuf::from)
+        .collect();
+    let dd: Vec<PathBuf> = std::env::var("XDG_DATA_DIRS")
+        .unwrap_or_else(|_| "/usr/local/share:/usr/share".into())
+        .split(':')
+        .map(PathBuf::from)
+        .collect();
+    lib::mimeapps_paths(&ch, &dh, &cd, &dd)
 }
 
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+fn load() -> lib::MimeApps {
+    lib::load_all(&env_paths()).0
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 2 {
+        eprintln!("usage: sigmaos-mimeapps <resolve|list|apps-for> ...");
+        return ExitCode::from(2);
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
-    let mut store = match DefaultApplicationManager::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
-
-    let mut dirty = false;
-    match cmd {
-        "manager" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_manager(Manager {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+    match args[1].as_str() {
+        "resolve" => {
+            let Some(mt) = args.get(2) else {
+                eprintln!("usage: sigmaos-mimeapps resolve <mimetype>");
+                return ExitCode::from(2);
+            };
+            let m = load();
+            match lib::resolve(&m, mt) {
+                Some(app) => {
+                    println!("{app}");
+                    ExitCode::SUCCESS
+                }
+                None => {
+                    println!("no default for {mt}");
+                    ExitCode::FAILURE
                 }
             }
-            Some("list") => {
-                for it in store.managers() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("managers: {}", store.manager_count());
-            println!("events: {}", store.event_count());
         }
-        _ => usage(),
-    }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
+        "list" => {
+            let m = load();
+            for (mt, app) in &m.defaults {
+                println!("{mt} → {app}");
+            }
+            println!("{} default(s)", m.defaults.len());
+            ExitCode::SUCCESS
+        }
+        "apps-for" => {
+            let Some(f) = args.get(2) else {
+                eprintln!("usage: sigmaos-mimeapps apps-for <file.desktop>");
+                return ExitCode::from(2);
+            };
+            match std::fs::read_to_string(f) {
+                Ok(t) => {
+                    for mt in lib::desktop_mimetypes(&t) {
+                        println!("{mt}");
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{f}: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        _ => {
+            eprintln!("usage: sigmaos-mimeapps <resolve|list|apps-for> ...");
+            ExitCode::from(2)
         }
     }
-    ExitCode::SUCCESS
 }
