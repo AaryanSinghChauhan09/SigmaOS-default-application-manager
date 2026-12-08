@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-default-application-manager — MIME default-app registry.
 //!
 //! Parses mimeapps.list ([Default Applications] + per-mimetype
