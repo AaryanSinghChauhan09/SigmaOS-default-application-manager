@@ -1,6 +1,6 @@
 ---
 name: sigmaos-default-application-manager-maintenance
-description: Maintain SigmaOS-default-application-manager (system): Default Application Manager
+description: "Maintain SigmaOS-default-application-manager (system): Default Application Manager"
 ---
 
 # SigmaOS-default-application-manager Maintenance & Parity Skill
