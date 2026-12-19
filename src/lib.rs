@@ -39,7 +39,9 @@ pub fn parse_mimeapps(text: &str) -> MimeApps {
         let v = v.trim();
         match section.as_str() {
             "Default Applications" => {
-                m.defaults.insert(k.to_string(), v.to_string());
+                if let Some(first) = v.split(';').map(str::trim).find(|s| !s.is_empty()) {
+                    m.defaults.insert(k.to_string(), first.to_string());
+                }
             }
             "Added Associations" => {
                 let list: Vec<String> = v
