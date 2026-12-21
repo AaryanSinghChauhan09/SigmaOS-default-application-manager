@@ -7,7 +7,7 @@ description = "Default Application Manager"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-default-application-manager"]
 depends_on = []
 
 [maturity]
