@@ -3,7 +3,7 @@ name = "SigmaOS-default-application-manager"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Default Application Manager"
+description = "MIME default-app registry."
 upstream = []
 
 [contract]

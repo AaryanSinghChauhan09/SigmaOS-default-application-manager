@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Default Application Manager
+- **Description:** MIME default-app registry.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-default-application-manager` · Version `0.1.0` · Kind `deployment` · Category `Deployment`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

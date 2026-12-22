@@ -1,6 +1,6 @@
 # SigmaOS-default-application-manager Component Wiki
 
-Default Application Manager
+MIME default-app registry.
 
 ## Component contract
 

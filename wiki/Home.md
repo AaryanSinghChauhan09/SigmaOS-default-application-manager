@@ -1,10 +1,10 @@
 # SigmaOS-default-application-manager
 
-Default Application Manager
+MIME default-app registry.
 
 ## Overview
 
-`SigmaOS-default-application-manager` — Default Application Manager. It follows the fleet-wide
+`SigmaOS-default-application-manager` — MIME default-app registry.. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

@@ -1,6 +1,6 @@
 # SigmaOS-default-application-manager
 
-- **Description:** Default Application Manager
+- **Description:** MIME default-app registry.
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~272 non-empty LOC
 - **Tests:** `tests/` present
