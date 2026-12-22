@@ -4,7 +4,7 @@ Default Application Manager
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-default-application-manager`
 - **Maturity:** Implemented
 - **Language:** rust
 
