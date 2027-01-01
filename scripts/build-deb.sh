@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: MIME default-app registry.
- MIME default-app registry.
+ SigmaOS component: MIME default-app registry.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
