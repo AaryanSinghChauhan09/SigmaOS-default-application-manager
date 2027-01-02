@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [default-application-manager_Wiki](default-application-manager_Wiki.md) — SigmaOS-default-application-manager Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-default-application-manager — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-default-application-manager — Regression Matrix
 - [SIGMAOS-DEFAULT-APPLICATION-MANAGER_Wiki](SIGMAOS-DEFAULT-APPLICATION-MANAGER_Wiki.md) — SigmaOS-SigmaOS-default-application-manager Component Wiki
 
