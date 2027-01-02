@@ -1,0 +1,1 @@
+**SigmaOS-default-application-manager** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-default-application-manager) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-default-application-manager/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
